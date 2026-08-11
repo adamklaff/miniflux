@@ -1557,4 +1557,52 @@ var migrations = [...]func(tx *sql.Tx) error{
 		`)
 		return err
 	},
+	func(tx *sql.Tx) (err error) {
+		// Collaboration features: shared feed directory and shared favorites feed.
+		_, err = tx.Exec(`
+			CREATE TABLE directory_feeds (
+				id bigserial PRIMARY KEY,
+				feed_url text NOT NULL UNIQUE CHECK (feed_url <> ''),
+				site_url text NOT NULL DEFAULT '',
+				title text NOT NULL CHECK (title <> ''),
+				category text NOT NULL DEFAULT 'Uncategorized',
+				notes text NOT NULL DEFAULT '',
+				added_by bigint REFERENCES users(id) ON DELETE SET NULL,
+				created_at timestamp with time zone NOT NULL DEFAULT now()
+			);
+
+			CREATE TABLE directory_votes (
+				directory_feed_id bigint NOT NULL REFERENCES directory_feeds(id) ON DELETE CASCADE,
+				user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+				PRIMARY KEY (directory_feed_id, user_id)
+			);
+
+			CREATE TABLE shared_favorites (
+				id bigserial PRIMARY KEY,
+				url text NOT NULL UNIQUE CHECK (url <> ''),
+				hash text NOT NULL DEFAULT '',
+				title text NOT NULL DEFAULT '',
+				author text NOT NULL DEFAULT '',
+				content text NOT NULL DEFAULT '',
+				site_name text NOT NULL DEFAULT '',
+				created_at timestamp with time zone NOT NULL DEFAULT now()
+			);
+
+			CREATE TABLE shared_favorite_users (
+				shared_favorite_id bigint NOT NULL REFERENCES shared_favorites(id) ON DELETE CASCADE,
+				user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+				starred_at timestamp with time zone NOT NULL DEFAULT now(),
+				PRIMARY KEY (shared_favorite_id, user_id)
+			);
+
+			CREATE TABLE directory_settings (
+				id int PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+				favorites_token text NOT NULL
+			);
+
+			INSERT INTO directory_settings (id, favorites_token)
+				VALUES (1, replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''));
+		`)
+		return err
+	},
 }
