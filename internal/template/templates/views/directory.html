@@ -1,0 +1,94 @@
+{{ define "title"}}Feed Directory ({{ .total }}){{ end }}
+
+{{ define "page_header"}}
+<section class="page-header" aria-labelledby="page-header-title">
+    <h1 id="page-header-title">
+        Feed Directory
+        <span aria-hidden="true">({{ .total }})</span>
+    </h1>
+    <nav aria-label="Feed Directory menu">
+        <ul>
+            <li>
+                <a class="page-link" href="{{ routePath "/directory/add" }}">{{ icon "add-feed" }}Add to Directory</a>
+            </li>
+        </ul>
+    </nav>
+</section>
+{{ end }}
+
+{{ define "content"}}
+<details class="directory-favorites-info">
+    <summary>Shared Favorites feed</summary>
+    <p>
+        Everything anyone stars, de-duplicated, in one feed. Subscribe to this URL in Miniflux or any feed reader:
+    </p>
+    <p><code>{{ .favoritesFeedURL }}</code></p>
+    {{ if .user.IsAdmin }}
+    <form action="{{ routePath "/directory/favorites/regenerate" }}" method="post"
+        onsubmit="return confirm('Regenerate the favorites feed URL? Existing subscriptions will stop working.');">
+        <input type="hidden" name="csrf" value="{{ .csrf }}">
+        <button type="submit" class="button button-danger">Regenerate URL</button>
+    </form>
+    {{ end }}
+</details>
+
+{{ if not .directoryCategories }}
+    <p role="alert" class="alert alert-info">The directory is empty. Be the first to share a feed!</p>
+{{ else }}
+    {{ range .directoryCategories }}
+    <h2 class="directory-category-title">{{ .Name }}</h2>
+    <div class="items">
+        {{ range .Feeds }}
+        <article class="item" aria-labelledby="directory-feed-title-{{ .ID }}">
+            <header class="item-header" dir="auto">
+                <h3 id="directory-feed-title-{{ .ID }}" class="item-title">
+                    {{ if .SiteURL }}
+                    <a href="{{ .SiteURL }}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">{{ .Title }}</a>
+                    {{ else }}
+                    {{ .Title }}
+                    {{ end }}
+                    {{ if .Subscribed }}<span class="directory-subscribed" title="You are subscribed to this feed">✓ subscribed</span>{{ end }}
+                </h3>
+            </header>
+            {{ if .Notes }}
+            <p class="directory-notes" dir="auto">{{ .Notes }}</p>
+            {{ end }}
+            <div class="item-meta">
+                <ul class="item-meta-info">
+                    <li>Added by {{ if .AddedBy }}{{ .AddedBy }}{{ else }}a former user{{ end }}</li>
+                    <li><time datetime="{{ isodate .CreatedAt }}" title="{{ isodate .CreatedAt }}">{{ elapsed $.user.Timezone .CreatedAt }}</time></li>
+                </ul>
+                <ul class="item-meta-icons">
+                    <li>
+                        <form action="{{ routePath "/directory/%d/vote" .ID }}" method="post" class="directory-inline-form">
+                            <input type="hidden" name="csrf" value="{{ $.csrf }}">
+                            <button type="submit" class="directory-vote-button" title="{{ if .Voted }}Remove your upvote{{ else }}Upvote this feed{{ end }}">
+                                {{ if .Voted }}▲{{ else }}△{{ end }} {{ .Votes }}
+                            </button>
+                        </form>
+                    </li>
+                    {{ if not .Subscribed }}
+                    <li>
+                        <a href="{{ routePath "/subscribe" }}?url={{ urlquery .FeedURL }}">Subscribe</a>
+                    </li>
+                    {{ end }}
+                    <li>
+                        <a href="{{ routePath "/directory/%d/edit" .ID }}">Edit</a>
+                    </li>
+                    {{ if or $.user.IsAdmin (eq .AddedByID $.user.ID) }}
+                    <li>
+                        <form action="{{ routePath "/directory/%d/remove" .ID }}" method="post" class="directory-inline-form"
+                            onsubmit="return confirm('Remove this feed from the directory?');">
+                            <input type="hidden" name="csrf" value="{{ $.csrf }}">
+                            <button type="submit" class="directory-link-button">Remove</button>
+                        </form>
+                    </li>
+                    {{ end }}
+                </ul>
+            </div>
+        </article>
+        {{ end }}
+    </div>
+    {{ end }}
+{{ end }}
+{{ end }}

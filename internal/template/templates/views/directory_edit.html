@@ -1,0 +1,41 @@
+{{ define "title"}}Edit Directory Feed{{ end }}
+
+{{ define "page_header"}}
+<section class="page-header" aria-labelledby="page-header-title">
+    <h1 id="page-header-title">Edit “{{ .directoryFeed.Title }}”</h1>
+    <nav aria-label="Edit Directory Feed menu">
+        <ul>
+            <li>
+                <a class="page-link" href="{{ routePath "/directory" }}">Back to Directory</a>
+            </li>
+        </ul>
+    </nav>
+</section>
+{{ end }}
+
+{{ define "content"}}
+<form action="{{ routePath "/directory/%d/update" .directoryFeed.ID }}" method="post">
+    <input type="hidden" name="csrf" value="{{ .csrf }}">
+
+    <label for="form-title">Title</label>
+    <input type="text" id="form-title" name="title" value="{{ .directoryFeed.Title }}" required spellcheck="false">
+
+    <label for="form-category">Category</label>
+    <input type="text" id="form-category" name="category" value="{{ .directoryFeed.Category }}" list="directory-categories" spellcheck="false">
+    <datalist id="directory-categories">
+        {{ range .categoryLabels }}
+        <option value="{{ . }}">
+        {{ end }}
+    </datalist>
+
+    <label for="form-notes">Notes (shared — anyone can edit)</label>
+    <textarea id="form-notes" name="notes" rows="4">{{ .directoryFeed.Notes }}</textarea>
+
+    <p>Feed URL: <code>{{ .directoryFeed.FeedURL }}</code></p>
+
+    <div class="buttons">
+        <button type="submit" class="button button-primary">Update</button>
+        <a href="{{ routePath "/directory" }}">or cancel</a>
+    </div>
+</form>
+{{ end }}

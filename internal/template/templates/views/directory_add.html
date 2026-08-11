@@ -1,0 +1,58 @@
+{{ define "title"}}Add to Directory{{ end }}
+
+{{ define "page_header"}}
+<section class="page-header" aria-labelledby="page-header-title">
+    <h1 id="page-header-title">Add to Directory</h1>
+    <nav aria-label="Add to Directory menu">
+        <ul>
+            <li>
+                <a class="page-link" href="{{ routePath "/directory" }}">Back to Directory</a>
+            </li>
+        </ul>
+    </nav>
+</section>
+{{ end }}
+
+{{ define "content"}}
+<form action="{{ routePath "/directory/add" }}" method="post">
+    <input type="hidden" name="csrf" value="{{ .csrf }}">
+
+    <fieldset>
+        <legend>Share one of your feeds</legend>
+        <label for="form-feed-id">Your feeds</label>
+        <select id="form-feed-id" name="feed_id">
+            <option value="0">— Add a feed manually instead —</option>
+            {{ range .ownFeeds }}
+            <option value="{{ .ID }}">{{ .Title }}</option>
+            {{ end }}
+        </select>
+    </fieldset>
+
+    <fieldset>
+        <legend>Or add a feed manually</legend>
+        <label for="form-feed-url">Feed URL</label>
+        <input type="url" id="form-feed-url" name="feed_url" placeholder="https://example.org/feed.xml" spellcheck="false">
+
+        <label for="form-title">Title</label>
+        <input type="text" id="form-title" name="title" placeholder="Example Blog" spellcheck="false">
+
+        <label for="form-site-url">Website URL (optional)</label>
+        <input type="url" id="form-site-url" name="site_url" placeholder="https://example.org/" spellcheck="false">
+    </fieldset>
+
+    <label for="form-category">Category</label>
+    <input type="text" id="form-category" name="category" list="directory-categories" placeholder="Uncategorized" spellcheck="false">
+    <datalist id="directory-categories">
+        {{ range .categoryLabels }}
+        <option value="{{ . }}">
+        {{ end }}
+    </datalist>
+
+    <label for="form-notes">Notes</label>
+    <textarea id="form-notes" name="notes" rows="4" placeholder="Why is this feed worth following?"></textarea>
+
+    <div class="buttons">
+        <button type="submit" class="button button-primary">Add to Directory</button>
+    </div>
+</form>
+{{ end }}
