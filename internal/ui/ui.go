@@ -108,6 +108,9 @@ func Serve(store *storage.Storage, pool *worker.Pool) http.Handler {
 	// Media proxy.
 	mux.HandleFunc("GET /proxy/{encodedDigest}/{encodedURL}", handler.mediaProxy)
 
+	// Shared favorites feed.
+	mux.HandleFunc("GET /directory/favorites/{token}/feed.xml", handler.showSharedFavoritesFeed)
+
 	// Share pages.
 	mux.HandleFunc("POST /entry/share/{entryID}", handler.createSharedEntry)
 	mux.HandleFunc("POST /entry/unshare/{entryID}", handler.unshareEntry)
