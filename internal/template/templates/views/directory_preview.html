@@ -1,0 +1,46 @@
+{{ define "title"}}Preview: {{ .directoryFeed.Title }}{{ end }}
+
+{{ define "page_header"}}
+<section class="page-header" aria-labelledby="page-header-title">
+    <h1 id="page-header-title">Preview: {{ .directoryFeed.Title }}</h1>
+    <nav aria-label="Preview menu">
+        <ul>
+            <li>
+                <a class="page-link" href="{{ routePath "/directory" }}">Back to Directory</a>
+            </li>
+            <li>
+                <a class="page-link" href="{{ routePath "/subscribe" }}?url={{ urlquery .directoryFeed.FeedURL }}">Subscribe</a>
+            </li>
+        </ul>
+    </nav>
+</section>
+{{ end }}
+
+{{ define "content"}}
+{{ if .previewError }}
+    <p role="alert" class="alert alert-error">Unable to preview this feed: {{ .previewError }}</p>
+{{ else if not .previewItems }}
+    <p role="alert" class="alert alert-info">This feed doesn't contain any items right now.</p>
+{{ else }}
+    <p class="directory-preview-source">Latest items from <strong>{{ .previewFeedTitle }}</strong>:</p>
+    <div class="items">
+        {{ range .previewItems }}
+        <article class="item">
+            <header class="item-header" dir="auto">
+                <h3 class="item-title">
+                    <a href="{{ .URL }}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">{{ .Title }}</a>
+                </h3>
+            </header>
+            {{ if .Excerpt }}
+            <p class="directory-preview-excerpt" dir="auto">{{ .Excerpt }}</p>
+            {{ end }}
+            <div class="item-meta">
+                <ul class="item-meta-info">
+                    <li><time datetime="{{ isodate .Date }}">{{ isodate .Date }}</time></li>
+                </ul>
+            </div>
+        </article>
+        {{ end }}
+    </div>
+{{ end }}
+{{ end }}

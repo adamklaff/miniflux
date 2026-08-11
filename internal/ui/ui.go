@@ -116,6 +116,7 @@ func Serve(store *storage.Storage, pool *worker.Pool) http.Handler {
 	mux.HandleFunc("POST /directory/{directoryFeedID}/update", handler.updateDirectoryFeed)
 	mux.HandleFunc("POST /directory/{directoryFeedID}/remove", handler.removeDirectoryFeed)
 	mux.HandleFunc("POST /directory/{directoryFeedID}/vote", handler.toggleDirectoryVote)
+	mux.HandleFunc("GET /directory/{directoryFeedID}/preview", handler.showDirectoryPreviewPage)
 	mux.HandleFunc("GET /directory/favorites/{token}/feed.xml", handler.showSharedFavoritesFeed)
 	mux.HandleFunc("POST /directory/favorites/regenerate", handler.regenerateFavoritesFeedToken)
 

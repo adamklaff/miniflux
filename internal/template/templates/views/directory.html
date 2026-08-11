@@ -67,6 +67,9 @@
                             </button>
                         </form>
                     </li>
+                    <li>
+                        <a href="{{ routePath "/directory/%d/preview" .ID }}">Preview</a>
+                    </li>
                     {{ if not .Subscribed }}
                     <li>
                         <a href="{{ routePath "/subscribe" }}?url={{ urlquery .FeedURL }}">Subscribe</a>

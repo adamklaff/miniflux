@@ -49,6 +49,7 @@ func (e *Engine) ParseTemplates() {
 		"directory.html":           {"layout.html"},
 		"directory_add.html":       {"layout.html"},
 		"directory_edit.html":      {"layout.html"},
+		"directory_preview.html":   {"layout.html"},
 		"edit_category.html":       {"layout.html", "settings_menu.html"},
 		"edit_feed.html":           {"layout.html"},
 		"edit_user.html":           {"layout.html", "settings_menu.html"},
