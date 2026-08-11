@@ -460,24 +460,27 @@ func (s *Storage) SetEntriesStarredState(userID int64, entryIDs []int64, starred
 		return fmt.Errorf(`store: unable to update the starred state %v: %v`, entryIDs, err)
 	}
 
+	if err := s.syncSharedFavorites(userID, entryIDs, starred); err != nil {
+		slog.Error("Unable to sync shared favorites", slog.Any("error", err))
+	}
+
 	return nil
 }
 
 // ToggleStarred toggles entry starred value.
 func (s *Storage) ToggleStarred(userID int64, entryID int64) error {
-	query := `UPDATE entries SET starred = NOT starred, changed_at=now() WHERE user_id=$1 AND id=$2`
-	result, err := s.db.Exec(query, userID, entryID)
-	if err != nil {
-		return fmt.Errorf(`store: unable to toggle starred flag for entry #%d: %v`, entryID, err)
-	}
-
-	count, err := result.RowsAffected()
-	if err != nil {
-		return fmt.Errorf(`store: unable to toggle starred flag for entry #%d: %v`, entryID, err)
-	}
-
-	if count == 0 {
+	query := `UPDATE entries SET starred = NOT starred, changed_at=now() WHERE user_id=$1 AND id=$2 RETURNING starred`
+	var starred bool
+	err := s.db.QueryRow(query, userID, entryID).Scan(&starred)
+	if err == sql.ErrNoRows {
 		return errors.New(`store: nothing has been updated`)
+	}
+	if err != nil {
+		return fmt.Errorf(`store: unable to toggle starred flag for entry #%d: %v`, entryID, err)
+	}
+
+	if err := s.syncSharedFavorites(userID, []int64{entryID}, starred); err != nil {
+		slog.Error("Unable to sync shared favorites", slog.Any("error", err))
 	}
 
 	return nil
